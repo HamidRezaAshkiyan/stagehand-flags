@@ -29,18 +29,26 @@ public sealed class ManageFlags(IFlagStore store)
         SaveFlag(key, description, store.Edit, ct);
 
     public Task<Result<Stage>> CreateStage(string? key, CancellationToken ct) =>
-        key is not null && Regex.IsMatch(key, @"\A[a-z0-9][a-z0-9-]{0,62}\z")
-            ? store.Create(new Stage(key), ct)
+        IsStageKey(key)
+            ? store.Create(new Stage(key!), ct)
             : Task.FromResult(Result<Stage>.Fail(ErrorKind.Invalid, "Use 1–63 lowercase letters, digits or hyphens for the environment key. Start with a letter or digit."));
 
     public Task<Result<FlagValue>> Set(string stage, string flag, bool enabled, CancellationToken ct) =>
-        store.Set(new(stage, flag, enabled), ct);
+        IsStageKey(stage) && IsFlagKey(flag)
+            ? store.Set(new(stage, flag, enabled), ct)
+            : Task.FromResult(Result<FlagValue>.Fail(ErrorKind.Invalid, "Provide valid environment and flag keys."));
 
     private static Task<Result<Flag>> SaveFlag(string? key, string? description,
         Func<Flag, CancellationToken, Task<Result<Flag>>> save, CancellationToken ct) =>
-        key is not null && Regex.IsMatch(key, @"\A[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\z")
+        IsFlagKey(key)
             && (description?.Length ?? 0) <= 500
-            ? save(new Flag(key, description?.Trim()), ct)
+            ? save(new Flag(key!, description?.Trim()), ct)
             : Task.FromResult(Result<Flag>.Fail(ErrorKind.Invalid,
                 "Use 1–100 letters, digits, underscores, dots or hyphens for the flag key. Start with a letter or digit. Use up to 500 characters for the description."));
+
+    private static bool IsStageKey(string? key) =>
+        key is not null && Regex.IsMatch(key, @"\A[a-z0-9][a-z0-9-]{0,62}\z");
+
+    private static bool IsFlagKey(string? key) =>
+        key is not null && Regex.IsMatch(key, @"\A[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\z");
 }

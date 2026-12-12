@@ -50,7 +50,9 @@ public static class FlagSwitchRegistration
         services.AddSingleton<SnapshotCache>();
         services.AddSingleton(sp =>
         {
-            var provider = new ConfigurationFeatureDefinitionProvider(sp.GetRequiredService<IConfiguration>())
+            var provider = new ConfigurationFeatureDefinitionProvider(
+                sp.GetRequiredService<IConfiguration>(),
+                sp.GetRequiredService<IOptions<ConfigurationFeatureDefinitionProviderOptions>>().Value)
             {
                 Logger = sp.GetRequiredService<ILogger<ConfigurationFeatureDefinitionProvider>>()
             };

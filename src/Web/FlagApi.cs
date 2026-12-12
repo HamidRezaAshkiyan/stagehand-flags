@@ -3,7 +3,6 @@ using FlagSwitch.Core;
 using FlagSwitch.Core.Access;
 using FlagSwitch.Core.Delivery;
 using FlagSwitch.Core.Flags;
-using Microsoft.Net.Http.Headers;
 
 namespace FlagSwitch.Web;
 
@@ -36,7 +35,7 @@ public static class FlagApi
         admin.MapDelete("/environments/{stage}/keys/{id:guid}", async (string stage, Guid id, IServiceKeys keys,
             CancellationToken ct) => ToHttp(await keys.Revoke(stage, id, ct)));
 
-        app.MapGet("/api/v1/environments/{stage}/flags", ReadSnapshot);
+        app.MapGet("/api/v1/environments/{stage}/flags", ReadSnapshot).AllowAnonymous();
     }
 
     private static async Task<IResult> ReadSnapshot(string stage, HttpContext http,
