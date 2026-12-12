@@ -1,10 +1,10 @@
 using System.Net.Http.Headers;
-using FlagSwitch.Core;
-using FlagSwitch.Core.Access;
-using FlagSwitch.Core.Delivery;
-using FlagSwitch.Core.Flags;
+using Stagehand.Core;
+using Stagehand.Core.Access;
+using Stagehand.Core.Delivery;
+using Stagehand.Core.Flags;
 
-namespace FlagSwitch.Modules.FeatureFlags;
+namespace Stagehand.Modules.FeatureFlags;
 
 public static partial class FlagApi
 {

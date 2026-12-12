@@ -1,8 +1,8 @@
-using FlagSwitch.Core.Access;
-using FlagSwitch.Modules.Identity.Application;
+using Stagehand.Core.Access;
+using Stagehand.Modules.Identity.Application;
 using Microsoft.EntityFrameworkCore;
 
-namespace FlagSwitch.Modules.Identity.Infrastructure;
+namespace Stagehand.Modules.Identity.Infrastructure;
 
 internal sealed class SqlServiceKeyStore(IdentityDb db) : IServiceKeyStore
 {

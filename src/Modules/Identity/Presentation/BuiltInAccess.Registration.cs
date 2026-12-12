@@ -1,11 +1,11 @@
-using FlagSwitch.Modules.Identity.Application;
+using Stagehand.Modules.Identity.Application;
 using Microsoft.EntityFrameworkCore;
-using FlagSwitch.Core.Access;
-using FlagSwitch.Modules.Identity.Infrastructure;
+using Stagehand.Core.Access;
+using Stagehand.Modules.Identity.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace FlagSwitch.Modules.Identity;
+namespace Stagehand.Modules.Identity;
 
 public static partial class BuiltInAccess
 {
@@ -29,7 +29,7 @@ public static partial class BuiltInAccess
         var keyPath = config["Access:DataProtectionPath"];
         if (!string.IsNullOrWhiteSpace(keyPath))
         {
-            services.AddDataProtection().SetApplicationName("FlagSwitch")
+            services.AddDataProtection().SetApplicationName("Stagehand")
                 .PersistKeysToFileSystem(new DirectoryInfo(keyPath));
         }
 

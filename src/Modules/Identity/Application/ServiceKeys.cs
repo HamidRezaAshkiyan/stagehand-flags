@@ -1,9 +1,9 @@
-using FlagSwitch.Core;
-using FlagSwitch.Core.Access;
-using FlagSwitch.Core.Flags;
-using FlagSwitch.Modules.Identity.Domain;
+using Stagehand.Core;
+using Stagehand.Core.Access;
+using Stagehand.Core.Flags;
+using Stagehand.Modules.Identity.Domain;
 
-namespace FlagSwitch.Modules.Identity.Application;
+namespace Stagehand.Modules.Identity.Application;
 
 internal sealed class ServiceKeys(IServiceKeyStore store, IEnvironmentCatalog environments, TimeProvider clock)
     : IServiceKeys, IServiceAccess

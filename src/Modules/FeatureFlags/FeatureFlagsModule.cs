@@ -1,9 +1,9 @@
-using FlagSwitch.Core.Delivery;
-using FlagSwitch.Core.Flags;
-using FlagSwitch.Modules.FeatureFlags.Infrastructure;
+using Stagehand.Core.Delivery;
+using Stagehand.Core.Flags;
+using Stagehand.Modules.FeatureFlags.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 
-namespace FlagSwitch.Modules.FeatureFlags;
+namespace Stagehand.Modules.FeatureFlags;
 
 public static class FeatureFlagsModule
 {

@@ -18,7 +18,7 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     environment:
-      ConnectionStrings__SqlServer: "Server=sql;Database=FlagSwitch;User Id=sa;Password=\"${SQL_PASSWORD}\";Encrypt=True;TrustServerCertificate=True"
+      ConnectionStrings__SqlServer: "Server=sql;Database=${SQL_DATABASE:-Stagehand};User Id=sa;Password=\"${SQL_PASSWORD}\";Encrypt=True;TrustServerCertificate=True"
       Database__MigrateOnStartup: "true"
       Access__BootstrapUsername: "${ADMIN_USERNAME:-admin}"
       Access__BootstrapPassword: "${ADMIN_PASSWORD}"

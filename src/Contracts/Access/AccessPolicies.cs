@@ -1,4 +1,4 @@
-namespace FlagSwitch.Core.Access;
+namespace Stagehand.Core.Access;
 
 public static class AccessPolicies
 {

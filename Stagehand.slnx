@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Client/Stagehand.Flags.csproj" />
+    <Project Path="src/Contracts/Stagehand.Contracts.csproj" />
+    <Project Path="src/Web/Stagehand.Web.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Dashboard/Stagehand.Modules.Dashboard.csproj" />
+    <Project Path="src/Modules/FeatureFlags/Stagehand.Modules.FeatureFlags.csproj" />
+    <Project Path="src/Modules/Identity/Stagehand.Modules.Identity.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Stagehand.Tests/Stagehand.Tests.csproj" />
+  </Folder>
+</Solution>

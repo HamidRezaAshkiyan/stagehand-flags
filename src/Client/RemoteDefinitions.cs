@@ -1,6 +1,6 @@
 using Microsoft.FeatureManagement;
 
-namespace FlagSwitch.Client;
+namespace Stagehand.Flags;
 
 internal sealed class RemoteDefinitions(SnapshotCache cache, ConfigurationFeatureDefinitionProvider local)
     : IFeatureDefinitionProvider

@@ -1,6 +1,8 @@
-# Flag Switch
+# Stagehand
 
-Flag Switch manages on/off feature flags per environment. It runs as a single ASP.NET Core deployment with SQL Server and includes a small Razor Pages dashboard and an HTTP API. The .NET client supplies remote flags to Microsoft Feature Management, so applications can keep calling `IFeatureManager`.
+Feature flags for every stage.
+
+Stagehand manages on/off feature flags per environment. It runs as a single ASP.NET Core deployment with SQL Server and includes a small Razor Pages dashboard and an HTTP API. The .NET client supplies remote flags to Microsoft Feature Management, so applications can keep calling `IFeatureManager`.
 
 ## Get started
 
@@ -19,4 +21,4 @@ See [setup and API examples](docs/setup.md) for running against an existing SQL 
 
 ## Tests
 
-Run `dotnet test FlagSwitch.slnx` with the .NET 10 SDK. The suite uses an in-process HTTP server and a simulated remote flag source to exercise request authorization, conditional reads, flag validation, and client fallback without Docker or SQL Server.
+Run `dotnet test Stagehand.slnx` with the .NET 10 SDK. The suite uses an in-process HTTP server and a simulated remote flag source to exercise request authorization, conditional reads, flag validation, and client fallback without Docker or SQL Server.

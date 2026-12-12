@@ -1,11 +1,11 @@
-using FlagSwitch.Modules.Dashboard.Application;
-using FlagSwitch.Core;
-using FlagSwitch.Core.Access;
-using FlagSwitch.Core.Flags;
+using Stagehand.Modules.Dashboard.Application;
+using Stagehand.Core;
+using Stagehand.Core.Access;
+using Stagehand.Core.Flags;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace FlagSwitch.Web.Pages;
+namespace Stagehand.Modules.Dashboard.Pages;
 
 public sealed class IndexModel(IManageFlags flags, IServiceKeys keys, LoadDashboard dashboard) : PageModel
 {

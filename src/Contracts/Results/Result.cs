@@ -1,4 +1,4 @@
-namespace FlagSwitch.Core;
+namespace Stagehand.Core;
 
 public sealed class Result<T>
 {

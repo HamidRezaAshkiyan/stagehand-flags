@@ -1,6 +1,6 @@
-using FlagSwitch.Core.Access;
+using Stagehand.Core.Access;
 
-namespace FlagSwitch.Tests;
+namespace Stagehand.Tests;
 
 internal sealed class TestAccess : IServiceAccess
 {

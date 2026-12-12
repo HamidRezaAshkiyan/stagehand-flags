@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
-using FlagSwitch.Core.Access;
+using Stagehand.Core.Access;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace FlagSwitch.Web.Pages;
+namespace Stagehand.Modules.Dashboard.Pages;
 
 [AllowAnonymous]
 public sealed class LoginModel(IDashboardSession signIn) : PageModel

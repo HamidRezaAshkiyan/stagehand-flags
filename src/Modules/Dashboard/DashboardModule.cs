@@ -1,8 +1,8 @@
-using FlagSwitch.Core.Access;
-using FlagSwitch.Modules.Dashboard.Application;
+using Stagehand.Core.Access;
+using Stagehand.Modules.Dashboard.Application;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace FlagSwitch.Modules.Dashboard;
+namespace Stagehand.Modules.Dashboard;
 
 public static class DashboardModule
 {

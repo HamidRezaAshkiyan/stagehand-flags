@@ -1,8 +1,8 @@
-using FlagSwitch.Core.Access;
-using FlagSwitch.Core.Flags;
-using FlagSwitch.Modules.Dashboard.Domain;
+using Stagehand.Core.Access;
+using Stagehand.Core.Flags;
+using Stagehand.Modules.Dashboard.Domain;
 
-namespace FlagSwitch.Modules.Dashboard.Application;
+namespace Stagehand.Modules.Dashboard.Application;
 
 public sealed class LoadDashboard(IManageFlags flags, IServiceKeys keys)
 {

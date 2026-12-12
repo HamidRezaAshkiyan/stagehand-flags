@@ -1,9 +1,9 @@
-using FlagSwitch.Core.Flags;
+using Stagehand.Core.Flags;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace FlagSwitch.Sql;
+namespace Stagehand.Web.Migrations;
 
 public sealed class Database(DbContextOptions<Database> options)
     : IdentityDbContext<IdentityUser>(options)

@@ -1,3 +1,3 @@
-namespace FlagSwitch.Modules.Identity;
+namespace Stagehand.Modules.Identity;
 
 internal sealed record KeyRequest(string? Name);

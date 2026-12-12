@@ -1,10 +1,10 @@
-using FlagSwitch.Client;
+using Stagehand.Flags;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.FeatureManagement;
 
-namespace FlagSwitch.Tests;
+namespace Stagehand.Tests;
 
 public sealed class ClientTests
 {
@@ -14,16 +14,16 @@ public sealed class ClientTests
         var builder = Host.CreateApplicationBuilder();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["FlagSwitch:BaseAddress"] = "https://flags.example/",
-            ["FlagSwitch:Environment"] = "production",
-            ["FlagSwitch:ServiceKey"] = "test-key",
-            ["FlagSwitch:RefreshInterval"] = "00:00:01",
+            ["Stagehand:BaseAddress"] = "https://flags.example/",
+            ["Stagehand:Environment"] = "production",
+            ["Stagehand:ServiceKey"] = "test-key",
+            ["Stagehand:RefreshInterval"] = "00:00:01",
             ["FeatureManagement:NewCheckout"] = "true",
             ["FeatureManagement:LocalOnly"] = "true"
         });
 
         using var remote = new ScriptedRemote();
-        builder.Services.AddFlagSwitch(builder.Configuration.GetSection("FlagSwitch"));
+        builder.Services.AddStagehand(builder.Configuration.GetSection("Stagehand"));
         builder.Services.AddSingleton<IHttpClientFactory>(remote);
         using var host = builder.Build();
         var features = host.Services.GetRequiredService<IFeatureManager>();
@@ -55,15 +55,15 @@ public sealed class ClientTests
         var builder = Host.CreateApplicationBuilder();
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
-            ["FlagSwitch:BaseAddress"] = "https://flags.example/",
-            ["FlagSwitch:Environment"] = "production",
-            ["FlagSwitch:ServiceKey"] = "test-key",
-            ["FlagSwitch:RefreshInterval"] = "00:30:00",
-            ["FlagSwitch:UseServerSentEvents"] = "true"
+            ["Stagehand:BaseAddress"] = "https://flags.example/",
+            ["Stagehand:Environment"] = "production",
+            ["Stagehand:ServiceKey"] = "test-key",
+            ["Stagehand:RefreshInterval"] = "00:30:00",
+            ["Stagehand:UseServerSentEvents"] = "true"
         });
 
         using var remote = new PushRemote();
-        builder.Services.AddFlagSwitch(builder.Configuration.GetSection("FlagSwitch"));
+        builder.Services.AddStagehand(builder.Configuration.GetSection("Stagehand"));
         builder.Services.AddSingleton<IHttpClientFactory>(remote);
         using var host = builder.Build();
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(15));

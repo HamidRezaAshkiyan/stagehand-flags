@@ -7,9 +7,9 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace FlagSwitch.Client;
+namespace Stagehand.Flags;
 
-internal sealed class SnapshotRefresh(IHttpClientFactory clients, IOptions<FlagSwitchOptions> settings,
+internal sealed class SnapshotRefresh(IHttpClientFactory clients, IOptions<StagehandOptions> settings,
     SnapshotCache cache, ILogger<SnapshotRefresh> logger) : BackgroundService
 {
     private EntityTagHeaderValue? etag;
@@ -53,7 +53,7 @@ internal sealed class SnapshotRefresh(IHttpClientFactory clients, IOptions<FlagS
         {
             try
             {
-                using var client = clients.CreateClient(FlagSwitchRegistration.HttpClientName);
+                using var client = clients.CreateClient(StagehandRegistration.HttpClientName);
                 using var request = new HttpRequestMessage(HttpMethod.Get, path);
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
                 request.Headers.Accept.ParseAdd("text/event-stream");
@@ -80,7 +80,7 @@ internal sealed class SnapshotRefresh(IHttpClientFactory clients, IOptions<FlagS
             catch (Exception error) when (!ct.IsCancellationRequested &&
                 error is HttpRequestException or IOException or OperationCanceledException or ObjectDisposedException)
             {
-                logger.LogDebug("Flag Switch SSE interrupted ({ErrorType}).", error.GetType().Name);
+                logger.LogDebug("Stagehand SSE interrupted ({ErrorType}).", error.GetType().Name);
             }
 
             await Task.Delay(backoff, ct);
@@ -92,7 +92,7 @@ internal sealed class SnapshotRefresh(IHttpClientFactory clients, IOptions<FlagS
     {
         try
         {
-            using var client = clients.CreateClient(FlagSwitchRegistration.HttpClientName);
+            using var client = clients.CreateClient(StagehandRegistration.HttpClientName);
             using var request = new HttpRequestMessage(HttpMethod.Get, path);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
             if (etag is not null)
@@ -113,7 +113,7 @@ internal sealed class SnapshotRefresh(IHttpClientFactory clients, IOptions<FlagS
         catch (Exception error) when (!ct.IsCancellationRequested &&
             error is HttpRequestException or OperationCanceledException or System.Text.Json.JsonException or NotSupportedException)
         {
-            logger.LogWarning("Flag Switch refresh failed ({ErrorType}, HTTP {StatusCode}).",
+            logger.LogWarning("Stagehand refresh failed ({ErrorType}, HTTP {StatusCode}).",
                 error.GetType().Name, (error as HttpRequestException)?.StatusCode);
         }
     }

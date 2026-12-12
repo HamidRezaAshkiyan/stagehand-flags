@@ -1,4 +1,4 @@
-namespace FlagSwitch.Sql;
+namespace Stagehand.Web.Migrations;
 
 public sealed class ServiceKeyRow
 {

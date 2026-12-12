@@ -1,7 +1,7 @@
-using FlagSwitch.Core.Access;
-using FlagSwitch.Core.Flags;
+using Stagehand.Core.Access;
+using Stagehand.Core.Flags;
 
-namespace FlagSwitch.Core.Delivery;
+namespace Stagehand.Core.Delivery;
 
 public sealed class DeliverFlags(IFlagStore flags, IServiceAccess access)
 {

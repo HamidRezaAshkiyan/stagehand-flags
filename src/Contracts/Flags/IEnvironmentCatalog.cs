@@ -1,4 +1,4 @@
-namespace FlagSwitch.Core.Flags;
+namespace Stagehand.Core.Flags;
 
 public interface IEnvironmentCatalog
 {

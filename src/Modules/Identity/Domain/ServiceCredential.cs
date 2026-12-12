@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace FlagSwitch.Modules.Identity.Domain;
+namespace Stagehand.Modules.Identity.Domain;
 
 internal static class ServiceCredential
 {

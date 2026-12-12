@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace FlagSwitch.Modules.FeatureFlags.Domain;
+namespace Stagehand.Modules.FeatureFlags.Domain;
 
 internal static class FlagKeys
 {

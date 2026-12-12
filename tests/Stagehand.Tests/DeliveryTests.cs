@@ -1,16 +1,16 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using FlagSwitch.Core;
-using FlagSwitch.Core.Access;
-using FlagSwitch.Core.Delivery;
-using FlagSwitch.Core.Flags;
-using FlagSwitch.Modules.FeatureFlags;
+using Stagehand.Core;
+using Stagehand.Core.Access;
+using Stagehand.Core.Delivery;
+using Stagehand.Core.Flags;
+using Stagehand.Modules.FeatureFlags;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace FlagSwitch.Tests;
+namespace Stagehand.Tests;
 
 public sealed class DeliveryTests
 {

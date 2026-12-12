@@ -1,6 +1,6 @@
-namespace FlagSwitch.Client;
+namespace Stagehand.Flags;
 
-public sealed class FlagSwitchOptions
+public sealed class StagehandOptions
 {
     public Uri? BaseAddress { get; set; }
     public string Environment { get; set; } = "";

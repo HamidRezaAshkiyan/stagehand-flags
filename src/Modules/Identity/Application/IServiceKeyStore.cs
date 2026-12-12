@@ -1,6 +1,6 @@
-using FlagSwitch.Core.Access;
+using Stagehand.Core.Access;
 
-namespace FlagSwitch.Modules.Identity.Application;
+namespace Stagehand.Modules.Identity.Application;
 
 internal interface IServiceKeyStore
 {

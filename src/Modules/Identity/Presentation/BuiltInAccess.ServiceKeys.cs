@@ -1,7 +1,7 @@
-using FlagSwitch.Core;
-using FlagSwitch.Core.Access;
+using Stagehand.Core;
+using Stagehand.Core.Access;
 
-namespace FlagSwitch.Modules.Identity;
+namespace Stagehand.Modules.Identity;
 
 public static partial class BuiltInAccess
 {

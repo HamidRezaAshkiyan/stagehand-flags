@@ -1,7 +1,7 @@
-using FlagSwitch.Modules.Dashboard;
-using FlagSwitch.Modules.FeatureFlags;
-using FlagSwitch.Modules.Identity;
-using FlagSwitch.Sql;
+using Stagehand.Modules.Dashboard;
+using Stagehand.Modules.FeatureFlags;
+using Stagehand.Modules.Identity;
+using Stagehand.Web.Migrations;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

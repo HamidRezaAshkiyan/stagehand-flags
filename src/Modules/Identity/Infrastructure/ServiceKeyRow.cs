@@ -1,4 +1,4 @@
-namespace FlagSwitch.Modules.Identity.Infrastructure;
+namespace Stagehand.Modules.Identity.Infrastructure;
 
 public sealed class ServiceKeyRow
 {

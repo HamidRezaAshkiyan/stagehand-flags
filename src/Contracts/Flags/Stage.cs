@@ -1,3 +1,3 @@
-namespace FlagSwitch.Core.Flags;
+namespace Stagehand.Core.Flags;
 
 public sealed record Stage(string Key);

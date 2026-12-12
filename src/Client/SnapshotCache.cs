@@ -1,6 +1,6 @@
 using System.Collections.Frozen;
 
-namespace FlagSwitch.Client;
+namespace Stagehand.Flags;
 
 internal sealed class SnapshotCache
 {

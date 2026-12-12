@@ -1,7 +1,7 @@
-using FlagSwitch.Core.Access;
+using Stagehand.Core.Access;
 using Microsoft.AspNetCore.Identity;
 
-namespace FlagSwitch.Modules.Identity.Infrastructure;
+namespace Stagehand.Modules.Identity.Infrastructure;
 
 internal sealed class DashboardSession(SignInManager<IdentityUser> signIn) : IDashboardSession
 {

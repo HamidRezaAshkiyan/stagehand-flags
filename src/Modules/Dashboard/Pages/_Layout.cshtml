@@ -3,12 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@ViewData["Title"] · Flag Switch</title>
-    <link rel="stylesheet" href="~/_content/Dashboard/site.css" asp-append-version="true">
+    <title>@ViewData["Title"] · Stagehand</title>
+    <link rel="stylesheet" href="~/_content/Stagehand.Modules.Dashboard/site.css" asp-append-version="true">
 </head>
 <body>
     <header>
-        <a asp-page="/Index">Flag Switch</a>
+        <a asp-page="/Index">Stagehand</a>
         @if (User.Identity?.IsAuthenticated == true && Context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Mvc.RazorPages.PageActionDescriptor>()?.ViewEnginePath == "/Index")
         {
             <form method="post" asp-page="/Login" asp-page-handler="Logout"><button>Sign out</button></form>

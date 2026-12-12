@@ -1,6 +1,6 @@
-using static FlagSwitch.Modules.FeatureFlags.Domain.FlagKeys;
+using static Stagehand.Modules.FeatureFlags.Domain.FlagKeys;
 
-namespace FlagSwitch.Core.Flags;
+namespace Stagehand.Core.Flags;
 
 public sealed class ManageFlags(IFlagStore store) : IManageFlags
 {

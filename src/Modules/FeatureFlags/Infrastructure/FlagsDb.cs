@@ -1,7 +1,7 @@
-using FlagSwitch.Core.Flags;
+using Stagehand.Core.Flags;
 using Microsoft.EntityFrameworkCore;
 
-namespace FlagSwitch.Modules.FeatureFlags.Infrastructure;
+namespace Stagehand.Modules.FeatureFlags.Infrastructure;
 
 public sealed class FlagsDb(DbContextOptions<FlagsDb> options) : DbContext(options)
 {

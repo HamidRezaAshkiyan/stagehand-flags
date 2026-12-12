@@ -1,8 +1,8 @@
-using FlagSwitch.Core;
-using FlagSwitch.Core.Flags;
+using Stagehand.Core;
+using Stagehand.Core.Flags;
 using Microsoft.EntityFrameworkCore;
 
-namespace FlagSwitch.Modules.FeatureFlags.Infrastructure;
+namespace Stagehand.Modules.FeatureFlags.Infrastructure;
 
 public sealed class FlagStore(FlagsDb db) : IFlagStore, IEnvironmentCatalog
 {
@@ -97,7 +97,7 @@ public sealed class FlagStore(FlagsDb db) : IFlagStore, IEnvironmentCatalog
     private Task Lock(string mode, CancellationToken ct) =>
         db.Database.ExecuteSqlInterpolatedAsync($"""
             DECLARE @result int;
-            EXEC @result = sys.sp_getapplock @Resource = 'FlagSwitch.Flags',
+            EXEC @result = sys.sp_getapplock @Resource = 'Stagehand.Flags',
                 @LockMode = {mode}, @LockOwner = 'Transaction', @LockTimeout = 10000;
             IF @result < 0 THROW 51000, 'Could not acquire the flags lock.', 1;
             """, ct);

@@ -1,6 +1,6 @@
 # Architecture
 
-Flag Switch deploys one ASP.NET Core process with one SQL Server database. The host composes three modules. Each module builds as its own project and has domain, application, and presentation code. SQL-backed modules also have infrastructure adapters.
+Stagehand deploys one ASP.NET Core process with one SQL Server database. The host composes three modules. Each module builds as its own project and has domain, application, and presentation code. SQL-backed modules also have infrastructure adapters.
 
 | Project | Owns |
 |---|---|

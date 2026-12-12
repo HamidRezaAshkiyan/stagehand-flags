@@ -1,4 +1,4 @@
-namespace FlagSwitch.Modules.FeatureFlags.Infrastructure;
+namespace Stagehand.Modules.FeatureFlags.Infrastructure;
 
 public sealed class EnvironmentRow
 {

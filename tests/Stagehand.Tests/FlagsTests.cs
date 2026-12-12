@@ -1,7 +1,7 @@
-using FlagSwitch.Core;
-using FlagSwitch.Core.Flags;
+using Stagehand.Core;
+using Stagehand.Core.Flags;
 
-namespace FlagSwitch.Tests;
+namespace Stagehand.Tests;
 
 public sealed class FlagsTests
 {
