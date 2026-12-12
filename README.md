@@ -16,3 +16,7 @@ See [setup and API examples](docs/setup.md) for running against an existing SQL 
 - Flag keys are case-sensitive and stay stable. Admins can edit descriptions and toggle values.
 - Services fetch an environment snapshot using a revocable environment-scoped credential. The .NET client refreshes every 30 seconds by default, uses conditional requests, and retains the last valid snapshot in memory.
 - A remote definition takes precedence, including an explicit off value. Existing configuration supplies flags that are absent from the snapshot and provides startup values while the first refresh is pending.
+
+## Tests
+
+Run `dotnet test FlagSwitch.slnx` with the .NET 10 SDK. The suite uses an in-process HTTP server and a simulated remote flag source to exercise request authorization, conditional reads, flag validation, and client fallback without Docker or SQL Server.

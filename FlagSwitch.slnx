@@ -5,4 +5,7 @@
     <Project Path="src/Sql/Sql.csproj" />
     <Project Path="src/Web/Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FlagSwitch.Tests/FlagSwitch.Tests.csproj" />
+  </Folder>
 </Solution>
