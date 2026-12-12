@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Core/Stagehand.Core.csproj" />
+  </ItemGroup>
+</Project>

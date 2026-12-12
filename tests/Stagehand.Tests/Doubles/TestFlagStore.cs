@@ -1,3 +1,4 @@
+using Stagehand.UseCases.Flags;
 using Stagehand.Core;
 using Stagehand.Core.Flags;
 
@@ -20,5 +21,8 @@ internal sealed class TestFlagStore : IFlagStore
     public Task<FlagGrid> Grid(CancellationToken ct) => throw new NotSupportedException();
     public Task<Result<Flag>> Edit(Flag flag, CancellationToken ct) => throw new NotSupportedException();
     public Task<Result<Stage>> Create(Stage stage, CancellationToken ct) => throw new NotSupportedException();
-    public Task<Result<FlagValue>> Set(FlagValue value, CancellationToken ct) => throw new NotSupportedException();
+    public Func<FlagValue, Result<FlagValue>> OnSet { get; init; } =
+        _ => throw new InvalidOperationException("Unexpected flag update.");
+
+    public Task<Result<FlagValue>> Set(FlagValue value, CancellationToken ct) => Task.FromResult(OnSet(value));
 }

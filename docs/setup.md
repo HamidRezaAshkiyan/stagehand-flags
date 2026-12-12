@@ -21,7 +21,7 @@ Set `ConnectionStrings__SqlServer`, `Access__BootstrapUsername`, and `Access__Bo
 Build the container with `docker build -t stagehand-flags .`. For local development with the .NET 10 SDK, run `dotnet build Stagehand.slnx` followed by `dotnet run --project src/Web` with the environment variables above. To generate an idempotent SQL migration script, install the `dotnet-ef` tool at the EF Core package version and run:
 
 ```sh
-dotnet ef migrations script --idempotent --project src/Web --startup-project src/Web --context Database -o flags.sql
+dotnet ef migrations script --idempotent --project src/Infrastructure --startup-project src/Web --context Database -o flags.sql
 ```
 
 ## HTTP API

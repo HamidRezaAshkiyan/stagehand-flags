@@ -1,11 +1,11 @@
+using Stagehand.UseCases.Flags;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Stagehand.Core;
 using Stagehand.Core.Access;
-using Stagehand.Core.Delivery;
 using Stagehand.Core.Flags;
-using Stagehand.Modules.FeatureFlags;
+using Stagehand.Web.Endpoints.Delivery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -88,17 +88,38 @@ public sealed class DeliveryTests
         Assert.Equal("8", events.Current.Data);
     }
 
+    [Fact]
+    public async Task Admin_toggle_binds_route_values_and_json_body()
+    {
+        var store = new TestFlagStore
+        {
+            OnSet = value =>
+            {
+                Assert.Equal(new FlagValue("staging", "Checkout", true), value);
+                return Result<FlagValue>.Ok(value);
+            }
+        };
+
+        await using var app = await StartApi(store);
+        using var client = app.GetTestClient();
+        using var response = await client.PutAsJsonAsync("/api/admin/environments/staging/flags/Checkout",
+            new { enabled = true });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
     private static async Task<WebApplication> StartApi(IFlagStore store)
     {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
-        builder.Services.AddAuthorization();
+        builder.Services.AddAuthorizationBuilder()
+            .AddPolicy(AccessPolicies.AdminApi, policy => policy.RequireAssertion(_ => true));
+        builder.Services.AddControllers().AddApplicationPart(typeof(ReadSnapshot).Assembly);
         builder.Services.AddSingleton(store);
         builder.Services.AddSingleton<IServiceAccess, TestAccess>();
         builder.Services.AddScoped<DeliverFlags>();
         builder.Services.AddScoped<IManageFlags, ManageFlags>();
         var app = builder.Build();
-        app.MapFlagApi();
+        app.MapControllers();
         await app.StartAsync();
         return app;
     }
