@@ -102,10 +102,4 @@ public sealed class DeliveryTests
         await app.StartAsync();
         return app;
     }
-
-    private sealed class TestAccess : IServiceAccess
-    {
-        public Task<bool> CanRead(string environment, string credential, CancellationToken ct) =>
-            Task.FromResult(environment == "staging" && credential == "staging-key");
-    }
 }

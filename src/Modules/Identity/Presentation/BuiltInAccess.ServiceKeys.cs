@@ -31,6 +31,4 @@ public static partial class BuiltInAccess
                 _ => 500
             })
             : Results.Json(result.Value, statusCode: status);
-
-    private sealed record KeyRequest(string? Name);
 }

@@ -5,22 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FlagSwitch.Sql;
 
-public sealed class EnvironmentRow
-{
-    public required string Key { get; init; }
-    public long Revision { get; set; }
-}
-
-public sealed class ServiceKeyRow
-{
-    public Guid Id { get; init; }
-    public required string Environment { get; init; }
-    public required string Hash { get; init; }
-    public required string Name { get; init; }
-    public DateTimeOffset CreatedUtc { get; init; }
-    public DateTimeOffset? RevokedUtc { get; set; }
-}
-
 public sealed class Database(DbContextOptions<Database> options)
     : IdentityDbContext<IdentityUser>(options)
 {

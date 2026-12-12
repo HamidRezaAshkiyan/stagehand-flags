@@ -1,8 +1,5 @@
 namespace FlagSwitch.Core;
 
-public enum ErrorKind { Invalid, Missing, Conflict, Unauthorized }
-public sealed record Error(ErrorKind Kind, string Message);
-
 public sealed class Result<T>
 {
     private readonly T? value;

@@ -3,12 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FlagSwitch.Modules.FeatureFlags.Infrastructure;
 
-public sealed class EnvironmentRow
-{
-    public required string Key { get; init; }
-    public long Revision { get; set; }
-}
-
 public sealed class FlagsDb(DbContextOptions<FlagsDb> options) : DbContext(options)
 {
     public DbSet<EnvironmentRow> Environments => Set<EnvironmentRow>();

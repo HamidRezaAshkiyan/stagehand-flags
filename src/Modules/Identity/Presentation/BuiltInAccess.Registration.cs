@@ -88,6 +88,4 @@ public static partial class BuiltInAccess
         if (!result.Succeeded)
             throw new InvalidOperationException(string.Join(" ", result.Errors.Select(error => error.Description)));
     }
-
-    private sealed record LoginRequest(string Username, string Password);
 }

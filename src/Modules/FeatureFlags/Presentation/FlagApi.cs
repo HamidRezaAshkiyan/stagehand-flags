@@ -69,9 +69,4 @@ public static partial class FlagApi
                 _ => 500
             })
             : Results.Json(result.Value, statusCode: status);
-
-    private sealed record FlagRequest(string? Key, string? Description);
-    private sealed record DescriptionRequest(string? Description);
-    private sealed record StageRequest(string? Key);
-    private sealed record ValueRequest(bool? Enabled);
 }
