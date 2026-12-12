@@ -1,8 +1,10 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY Directory.Build.props ./
-COPY src/Core/Core.csproj src/Core/
-COPY src/Sql/Sql.csproj src/Sql/
+COPY src/Contracts/Contracts.csproj src/Contracts/
+COPY src/Modules/FeatureFlags/FeatureFlags.csproj src/Modules/FeatureFlags/
+COPY src/Modules/Identity/Identity.csproj src/Modules/Identity/
+COPY src/Modules/Dashboard/Dashboard.csproj src/Modules/Dashboard/
 COPY src/Web/Web.csproj src/Web/
 RUN dotnet restore src/Web/Web.csproj
 COPY src/ src/

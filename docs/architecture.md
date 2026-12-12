@@ -1,22 +1,30 @@
 # Architecture
 
-Flag Switch is a modular monolith with three logical modules. The projects enforce the main dependency direction. Core owns domain records, application operations, ports, and the typed result pattern. SQL implements storage. Web composes the modules and exposes HTTP and Razor Pages entry points. Client runs in consuming services.
+Flag Switch deploys one ASP.NET Core process with one SQL Server database. The host composes three modules. Each module builds as its own project and has domain, application, and presentation code. SQL-backed modules also have infrastructure adapters.
 
-| Module | Responsibility |
+| Project | Owns |
 |---|---|
-| Flags | Environment and flag lifecycle, toggle values, and consistent snapshot revisions |
-| Access | Admin authentication and authorization, service credential validation, and local key management |
-| Delivery | Authorized snapshot reads and HTTP conditional response handling |
+| `Modules/FeatureFlags` | Flag rules, environments, state, admin flag API, snapshots and SSE. Its application ports are implemented by its SQL adapter. |
+| `Modules/Identity` | Authentication policies, admin sign-in, service credentials and key management. Its SQL adapter owns Identity and service-key data. |
+| `Modules/Dashboard` | Dashboard view state and use cases, with Razor Pages and static assets as presentation. It delegates storage and authentication to the other modules through contracts. |
+| `Contracts` | Cross-module interfaces, DTOs and typed application results. All three modules reference this project. |
+| `Web` | Composition, middleware, startup and the deployment migration assembly. |
+| `Client` | Microsoft Feature Management provider, running in consuming services. |
 
-Domain failures return `Result<T>` and map to HTTP problem details or dashboard validation messages. Unexpected infrastructure faults use the host's exception handling. SQL transactions serialize flag writes with a database application lock. Snapshot reads take a shared lock while reading the revision and values, so the ETag and body describe the same database state. Revocation checks run before conditional snapshot responses.
+Modules reference Contracts and have no project references to one another. Inside a module, presentation calls application services, and application code depends on domain rules and ports. Infrastructure implements those ports.
 
-## Use your own Access provider
+Feature Flags and Identity use separate EF Core contexts at runtime. The host keeps the original consolidated migration model and migration IDs so databases created by earlier releases can upgrade in place. Maintain the deployment model alongside changes to either runtime model. The database retains its existing foreign key from service keys to environments. Identity validates environment existence through the `IEnvironmentCatalog` port.
 
-The composition root is [Program.cs](../src/Web/Program.cs). The built-in Access integration lives in [AccessModule.cs](../src/Web/AccessModule.cs). To replace it:
+Flag writes and snapshot reads coordinate using transaction-owned SQL locks. A snapshot revision and its flag values describe the same committed state. Expected failures return `Result<T>` and become HTTP problem details or dashboard validation messages.
 
-1. Register your authentication schemes and handlers and define the existing `AccessPolicies.AdminApi` and `AccessPolicies.Dashboard` policies with the claims or authorization requirements your system uses. The dashboard policy applies to both reads and form submissions. The admin API policy applies to its entire route group.
-2. Implement and register `IServiceAccess`. Delivery passes it the environment key and bearer credential. Validate the token's signature, issuer, audience, and environment scope as applicable to your system. You can also keep the built-in validator and service keys while replacing only admin authentication.
-3. Register `IServiceKeys` if you keep the key-management API and dashboard controls. You can reuse the SQL-backed implementation with your admin auth, or adapt these entry points to your credential lifecycle and supply an implementation that delegates to your system.
-4. Replace the built-in login mapping and bootstrap call with your provider's setup. If your dashboard uses an OIDC redirect or an upstream session, replace the built-in Login Razor Page and its sign-out form with your provider's login and logout actions. The flag grid and admin handlers already use authorization policies at their entry points.
+## Replace built-in Identity
 
-Flags and Delivery keep their existing application logic when you change authentication. The initial SQL migration includes the built-in Identity tables, which a custom provider can leave unused.
+In the host composition root, replace `AddBuiltInAccess`, `MapBuiltInAccess`, and `InitializeBuiltInAccess` with your provider. Register authentication schemes and the `AccessPolicies.AdminApi` and `AccessPolicies.Dashboard` policies with the claims your system requires.
+
+Register `IServiceAccess` to validate environment-scoped bearer credentials for both snapshots and SSE. Register `IServiceKeys` for the dashboard's credential lifecycle, and `IDashboardSession` for its sign-in and sign-out actions. For an external redirect flow, adapt the Dashboard login page to challenge your provider. The Dashboard flag grid and Feature Flags use cases remain independent of the selected authentication implementation.
+
+## SSE delivery
+
+The stream sends `flags-changed` with the current revision when a client connects and whenever the committed SQL revision changes. The server samples the revision and rechecks authorization every two seconds per open stream. Idle connections receive heartbeats about every 15 seconds. Each replica reads the same SQL state, so delivery requires only SQL Server. Budget two lightweight database lookups per streaming connection every two seconds.
+
+The client treats events as refresh hints. It fetches the normal conditional snapshot after connecting and when a flag changes, reconnects with backoff, and continues polling on the configured interval. Missed events are recovered through the snapshot. SSE is opt-in in the client.

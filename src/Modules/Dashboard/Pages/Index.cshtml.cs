@@ -1,3 +1,4 @@
+using FlagSwitch.Modules.Dashboard.Application;
 using FlagSwitch.Core;
 using FlagSwitch.Core.Access;
 using FlagSwitch.Core.Flags;
@@ -6,7 +7,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace FlagSwitch.Web.Pages;
 
-public sealed class IndexModel(ManageFlags flags, IServiceKeys keys) : PageModel
+public sealed class IndexModel(IManageFlags flags, IServiceKeys keys, LoadDashboard dashboard) : PageModel
 {
     public FlagGrid Grid { get; private set; } = new([], [], []);
     public Dictionary<(string Stage, string Flag), bool> Values { get; private set; } = [];
@@ -58,14 +59,7 @@ public sealed class IndexModel(ManageFlags flags, IServiceKeys keys) : PageModel
 
     private async Task Load(string? stage, CancellationToken ct)
     {
-        Grid = await flags.Grid(ct);
-        Values = Grid.Values.ToDictionary(value => (value.StageKey, value.FlagKey), value => value.Enabled);
-        EnvironmentKey = Grid.Stages.FirstOrDefault(candidate => candidate.Key == stage)?.Key;
-        if (EnvironmentKey is not null)
-        {
-            var listed = await keys.List(EnvironmentKey, ct);
-            if (listed.Succeeded)
-                Keys = listed.Value;
-        }
+        var view = await dashboard.Load(stage, ct);
+        (Grid, Values, EnvironmentKey, Keys) = (view.Grid, view.Values, view.Environment, view.Keys);
     }
 }

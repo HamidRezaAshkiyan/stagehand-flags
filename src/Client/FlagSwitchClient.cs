@@ -1,3 +1,5 @@
+using System.Net.ServerSentEvents;
+using System.Threading.Channels;
 using System.Collections.Frozen;
 using System.Net;
 using System.Net.Http.Headers;
@@ -17,6 +19,7 @@ public sealed class FlagSwitchOptions
     public Uri? BaseAddress { get; set; }
     public string Environment { get; set; } = "";
     public string ServiceKey { get; set; } = "";
+    public bool UseServerSentEvents { get; set; }
     public TimeSpan RefreshInterval { get; set; } = TimeSpan.FromSeconds(30);
 }
 
@@ -110,14 +113,75 @@ internal sealed class SnapshotRefresh(IHttpClientFactory clients, IOptions<FlagS
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         var options = settings.Value;
-        var path = $"api/v1/environments/{Uri.EscapeDataString(options.Environment)}/flags";
-        using var timer = new PeriodicTimer(options.RefreshInterval);
-
-        do
+        var path = $"api/v1/environments/{Uri.EscapeDataString(options.Environment)}";
+        var signals = Channel.CreateBounded<bool>(new BoundedChannelOptions(1)
         {
-            await Refresh(path, options.ServiceKey, stoppingToken);
+            SingleReader = true,
+            FullMode = BoundedChannelFullMode.DropWrite
+        });
+        signals.Writer.TryWrite(true);
+
+        await Task.WhenAll(
+            Poll(options.RefreshInterval, signals.Writer, stoppingToken),
+            options.UseServerSentEvents
+                ? Listen(path + "/events", options.ServiceKey, signals.Writer, stoppingToken)
+                : Task.CompletedTask,
+            RefreshOnSignal(path + "/flags", options.ServiceKey, signals.Reader, stoppingToken));
+    }
+
+    private static async Task Poll(TimeSpan interval, ChannelWriter<bool> signals, CancellationToken ct)
+    {
+        using var timer = new PeriodicTimer(interval);
+        while (await timer.WaitForNextTickAsync(ct))
+            signals.TryWrite(true);
+    }
+
+    private async Task RefreshOnSignal(string path, string credential, ChannelReader<bool> signals, CancellationToken ct)
+    {
+        await foreach (var _ in signals.ReadAllAsync(ct))
+            await Refresh(path, credential, ct);
+    }
+
+    private async Task Listen(string path, string credential, ChannelWriter<bool> signals, CancellationToken ct)
+    {
+        var backoff = TimeSpan.FromSeconds(1);
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                using var client = clients.CreateClient(FlagSwitchRegistration.HttpClientName);
+                using var request = new HttpRequestMessage(HttpMethod.Get, path);
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", credential);
+                request.Headers.Accept.ParseAdd("text/event-stream");
+                using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+                response.EnsureSuccessStatusCode();
+                if (response.Content.Headers.ContentType?.MediaType != "text/event-stream")
+                    throw new HttpRequestException("Expected an event stream.");
+
+                signals.TryWrite(true);
+                using var stream = await response.Content.ReadAsStreamAsync(ct);
+                using var idle = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                await using var events = SseParser.Create(stream).EnumerateAsync(idle.Token).GetAsyncEnumerator();
+                while (true)
+                {
+                    idle.CancelAfter(TimeSpan.FromSeconds(40));
+                    if (!await events.MoveNextAsync())
+                        break;
+                    idle.CancelAfter(Timeout.InfiniteTimeSpan);
+                    backoff = TimeSpan.FromSeconds(1);
+                    if (events.Current.EventType == "flags-changed")
+                        signals.TryWrite(true);
+                }
+            }
+            catch (Exception error) when (!ct.IsCancellationRequested &&
+                error is HttpRequestException or IOException or OperationCanceledException or ObjectDisposedException)
+            {
+                logger.LogDebug("Flag Switch SSE interrupted ({ErrorType}).", error.GetType().Name);
+            }
+
+            await Task.Delay(backoff, ct);
+            backoff = TimeSpan.FromSeconds(Math.Min(30, backoff.TotalSeconds * 2));
         }
-        while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
     private async Task Refresh(string path, string credential, CancellationToken ct)

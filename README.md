@@ -14,7 +14,7 @@ See [setup and API examples](docs/setup.md) for running against an existing SQL 
 
 - An initial database has `development`, `staging`, and `production`. Admins can add environments. Flags default to off in every environment.
 - Flag keys are case-sensitive and stay stable. Admins can edit descriptions and toggle values.
-- Services fetch an environment snapshot using a revocable environment-scoped credential. The .NET client refreshes every 30 seconds by default, uses conditional requests, and retains the last valid snapshot in memory.
+- Services fetch an environment snapshot using a revocable environment-scoped credential. The .NET client refreshes every 30 seconds by default, uses conditional requests, and retains the last valid snapshot in memory. Enable SSE to refresh sooner when a flag changes.
 - A remote definition takes precedence, including an explicit off value. Existing configuration supplies flags that are absent from the snapshot and provides startup values while the first refresh is pending.
 
 ## Tests

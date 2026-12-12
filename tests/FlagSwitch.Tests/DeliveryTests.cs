@@ -5,7 +5,7 @@ using FlagSwitch.Core;
 using FlagSwitch.Core.Access;
 using FlagSwitch.Core.Delivery;
 using FlagSwitch.Core.Flags;
-using FlagSwitch.Web;
+using FlagSwitch.Modules.FeatureFlags;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -60,6 +60,34 @@ public sealed class DeliveryTests
         Assert.Empty(await unchanged.Content.ReadAsByteArrayAsync());
     }
 
+    [Fact]
+    public async Task Streams_initial_and_changed_revisions_and_rejects_wrong_environment()
+    {
+        long revision = 7;
+        var store = new TestFlagStore { OnRevision = _ => Interlocked.Read(ref revision) };
+        await using var app = await StartApi(store);
+        using var client = app.GetTestClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", "staging-key");
+        using var denied = await client.GetAsync("/api/v1/environments/production/events");
+        Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
+
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var response = await client.GetAsync("/api/v1/environments/staging/events",
+            HttpCompletionOption.ResponseHeadersRead, deadline.Token);
+        Assert.Equal("text/event-stream", response.Content.Headers.ContentType?.MediaType);
+        await using var stream = await response.Content.ReadAsStreamAsync(deadline.Token);
+        await using var events = System.Net.ServerSentEvents.SseParser.Create(stream)
+            .EnumerateAsync(deadline.Token).GetAsyncEnumerator();
+        Assert.True(await events.MoveNextAsync());
+        Assert.Equal("flags-changed", events.Current.EventType);
+        Assert.Equal("7", events.Current.Data);
+
+        Interlocked.Exchange(ref revision, 8);
+        Assert.True(await events.MoveNextAsync());
+        Assert.Equal("flags-changed", events.Current.EventType);
+        Assert.Equal("8", events.Current.Data);
+    }
+
     private static async Task<WebApplication> StartApi(IFlagStore store)
     {
         var builder = WebApplication.CreateBuilder();
@@ -68,8 +96,7 @@ public sealed class DeliveryTests
         builder.Services.AddSingleton(store);
         builder.Services.AddSingleton<IServiceAccess, TestAccess>();
         builder.Services.AddScoped<DeliverFlags>();
-        builder.Services.AddScoped<ManageFlags>();
-        builder.Services.AddSingleton<IServiceKeys, UnusedServiceKeys>();
+        builder.Services.AddScoped<IManageFlags, ManageFlags>();
         var app = builder.Build();
         app.MapFlagApi();
         await app.StartAsync();
@@ -80,12 +107,5 @@ public sealed class DeliveryTests
     {
         public Task<bool> CanRead(string environment, string credential, CancellationToken ct) =>
             Task.FromResult(environment == "staging" && credential == "staging-key");
-    }
-
-    private sealed class UnusedServiceKeys : IServiceKeys
-    {
-        public Task<Result<KeyInfo[]>> List(string environment, CancellationToken ct) => throw new NotSupportedException();
-        public Task<Result<IssuedKey>> Issue(string environment, string? name, CancellationToken ct) => throw new NotSupportedException();
-        public Task<Result<KeyInfo>> Revoke(string environment, Guid id, CancellationToken ct) => throw new NotSupportedException();
     }
 }

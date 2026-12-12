@@ -4,38 +4,28 @@ using FlagSwitch.Core.Access;
 using FlagSwitch.Core.Delivery;
 using FlagSwitch.Core.Flags;
 
-namespace FlagSwitch.Web;
+namespace FlagSwitch.Modules.FeatureFlags;
 
-public static class FlagApi
+public static partial class FlagApi
 {
     public static void MapFlagApi(this WebApplication app)
     {
         var admin = app.MapGroup("/api/admin").RequireAuthorization(AccessPolicies.AdminApi);
-        admin.MapGet("/flags", async (ManageFlags flags, CancellationToken ct) => await flags.Grid(ct));
-        admin.MapPost("/flags", async (FlagRequest input, ManageFlags flags, CancellationToken ct) =>
+        admin.MapGet("/flags", async (IManageFlags flags, CancellationToken ct) => await flags.Grid(ct));
+        admin.MapPost("/flags", async (FlagRequest input, IManageFlags flags, CancellationToken ct) =>
             ToHttp(await flags.Create(input.Key, input.Description, ct), StatusCodes.Status201Created));
-        admin.MapPatch("/flags/{key}", async (string key, DescriptionRequest input, ManageFlags flags,
+        admin.MapPatch("/flags/{key}", async (string key, DescriptionRequest input, IManageFlags flags,
             CancellationToken ct) => ToHttp(await flags.Edit(key, input.Description, ct)));
-        admin.MapGet("/environments", async (ManageFlags flags, CancellationToken ct) => (await flags.Grid(ct)).Stages);
-        admin.MapPost("/environments", async (StageRequest input, ManageFlags flags, CancellationToken ct) =>
+        admin.MapGet("/environments", async (IManageFlags flags, CancellationToken ct) => (await flags.Grid(ct)).Stages);
+        admin.MapPost("/environments", async (StageRequest input, IManageFlags flags, CancellationToken ct) =>
             ToHttp(await flags.CreateStage(input.Key, ct), StatusCodes.Status201Created));
         admin.MapPut("/environments/{stage}/flags/{key}", async (string stage, string key,
-            ValueRequest input, ManageFlags flags, CancellationToken ct) =>
+            ValueRequest input, IManageFlags flags, CancellationToken ct) =>
             input.Enabled is bool enabled ? ToHttp(await flags.Set(stage, key, enabled, ct))
                 : Results.Problem("Provide an enabled value.", statusCode: 400));
 
-        admin.MapGet("/environments/{stage}/keys", async (string stage, IServiceKeys keys,
-            CancellationToken ct) => ToHttp(await keys.List(stage, ct)));
-        admin.MapPost("/environments/{stage}/keys", async (string stage, KeyRequest input, IServiceKeys keys,
-            HttpContext http, CancellationToken ct) =>
-        {
-            http.Response.Headers.CacheControl = "no-store";
-            return ToHttp(await keys.Issue(stage, input.Name, ct), StatusCodes.Status201Created);
-        });
-        admin.MapDelete("/environments/{stage}/keys/{id:guid}", async (string stage, Guid id, IServiceKeys keys,
-            CancellationToken ct) => ToHttp(await keys.Revoke(stage, id, ct)));
-
         app.MapGet("/api/v1/environments/{stage}/flags", ReadSnapshot).AllowAnonymous();
+        app.MapGet("/api/v1/environments/{stage}/events", StreamChanges).AllowAnonymous();
     }
 
     private static async Task<IResult> ReadSnapshot(string stage, HttpContext http,
@@ -84,5 +74,4 @@ public static class FlagApi
     private sealed record DescriptionRequest(string? Description);
     private sealed record StageRequest(string? Key);
     private sealed record ValueRequest(bool? Enabled);
-    private sealed record KeyRequest(string? Name);
 }

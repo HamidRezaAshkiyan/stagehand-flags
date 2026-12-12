@@ -1,12 +1,6 @@
-using System.Text.RegularExpressions;
+using static FlagSwitch.Modules.FeatureFlags.Domain.FlagKeys;
 
 namespace FlagSwitch.Core.Flags;
-
-public sealed record Flag(string Key, string? Description);
-public sealed record Stage(string Key);
-public sealed record FlagValue(string StageKey, string FlagKey, bool Enabled);
-public sealed record Snapshot(long Revision, Dictionary<string, bool> Flags);
-public sealed record FlagGrid(Flag[] Flags, Stage[] Stages, FlagValue[] Values);
 
 public interface IFlagStore
 {
@@ -15,10 +9,11 @@ public interface IFlagStore
     Task<Result<Flag>> Edit(Flag flag, CancellationToken ct);
     Task<Result<Stage>> Create(Stage stage, CancellationToken ct);
     Task<Result<FlagValue>> Set(FlagValue value, CancellationToken ct);
+    Task<long?> Revision(string stage, CancellationToken ct);
     Task<Result<Snapshot>> Read(string stage, CancellationToken ct);
 }
 
-public sealed class ManageFlags(IFlagStore store)
+public sealed class ManageFlags(IFlagStore store) : IManageFlags
 {
     public Task<FlagGrid> Grid(CancellationToken ct) => store.Grid(ct);
 
@@ -45,10 +40,4 @@ public sealed class ManageFlags(IFlagStore store)
             ? save(new Flag(key!, description?.Trim()), ct)
             : Task.FromResult(Result<Flag>.Fail(ErrorKind.Invalid,
                 "Use 1–100 letters, digits, underscores, dots or hyphens for the flag key. Start with a letter or digit. Use up to 500 characters for the description."));
-
-    private static bool IsStageKey(string? key) =>
-        key is not null && Regex.IsMatch(key, @"\A[a-z0-9][a-z0-9-]{0,62}\z");
-
-    private static bool IsFlagKey(string? key) =>
-        key is not null && Regex.IsMatch(key, @"\A[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\z");
 }

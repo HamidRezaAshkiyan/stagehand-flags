@@ -2,10 +2,13 @@ using FlagSwitch.Core;
 using FlagSwitch.Core.Flags;
 using Microsoft.EntityFrameworkCore;
 
-namespace FlagSwitch.Sql;
+namespace FlagSwitch.Modules.FeatureFlags.Infrastructure;
 
-public sealed class FlagStore(Database db) : IFlagStore
+public sealed class FlagStore(FlagsDb db) : IFlagStore, IEnvironmentCatalog
 {
+    public Task<bool> Exists(string environment, CancellationToken ct) =>
+        db.Environments.AnyAsync(row => row.Key == environment, ct);
+
     public async Task<FlagGrid> Grid(CancellationToken ct) => new(
         await db.Flags.AsNoTracking().OrderBy(flag => flag.Key).ToArrayAsync(ct),
         await db.Environments.OrderBy(stage => stage.Key).Select(stage => new Stage(stage.Key)).ToArrayAsync(ct),
@@ -59,12 +62,15 @@ public sealed class FlagStore(Database db) : IFlagStore
         return Result<FlagValue>.Ok(value);
     }, ct);
 
+    public Task<long?> Revision(string stage, CancellationToken ct) =>
+        db.Environments.Where(row => row.Key == stage)
+            .Select(row => (long?)row.Revision).SingleOrDefaultAsync(ct);
+
     public async Task<Result<Snapshot>> Read(string stage, CancellationToken ct)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         await Lock("Shared", ct);
-        var revision = await db.Environments.Where(row => row.Key == stage)
-            .Select(row => (long?)row.Revision).SingleOrDefaultAsync(ct);
+        var revision = await Revision(stage, ct);
         if (revision is null)
             return Missing<Snapshot>("Environment");
 

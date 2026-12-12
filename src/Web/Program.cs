@@ -1,19 +1,17 @@
-using FlagSwitch.Core.Delivery;
-using FlagSwitch.Core.Flags;
+using FlagSwitch.Modules.Dashboard;
+using FlagSwitch.Modules.FeatureFlags;
+using FlagSwitch.Modules.Identity;
 using FlagSwitch.Sql;
-using FlagSwitch.Web;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 var connection = builder.Configuration.GetConnectionString("SqlServer")
     ?? throw new InvalidOperationException("Set ConnectionStrings__SqlServer.");
 builder.Services.AddDbContext<Database>(options => options.UseSqlServer(connection));
-builder.Services.AddScoped<IFlagStore, FlagStore>();
-builder.Services.AddScoped<ManageFlags>();
-builder.Services.AddScoped<DeliverFlags>();
+builder.Services.AddFeatureFlags(connection);
+builder.Services.AddBuiltInAccess(builder.Configuration, connection);
+builder.Services.AddDashboard();
 builder.Services.AddProblemDetails();
-builder.Services.AddRazorPages(options => options.Conventions.AuthorizePage("/Index", AccessPolicies.Dashboard));
-builder.Services.AddBuiltInAccess(builder.Configuration);
 
 var app = builder.Build();
 app.UseExceptionHandler();

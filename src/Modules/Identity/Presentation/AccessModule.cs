@@ -1,22 +1,21 @@
+using FlagSwitch.Modules.Identity.Application;
+using Microsoft.EntityFrameworkCore;
 using FlagSwitch.Core.Access;
-using FlagSwitch.Sql;
+using FlagSwitch.Modules.Identity.Infrastructure;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.DataProtection;
 
-namespace FlagSwitch.Web;
+namespace FlagSwitch.Modules.Identity;
 
-public static class AccessPolicies
+public static partial class BuiltInAccess
 {
-    public const string Dashboard = "Flags.Dashboard";
-    public const string AdminApi = "Flags.AdminApi";
-    public const string AdminRole = "FlagAdmin";
-}
-
-public static class BuiltInAccess
-{
-    public static void AddBuiltInAccess(this IServiceCollection services, IConfiguration config)
+    private const string AdminRole = "FlagAdmin";
+    public static void AddBuiltInAccess(this IServiceCollection services, IConfiguration config, string connection)
     {
         services.AddSingleton(TimeProvider.System);
+        services.AddDbContext<IdentityDb>(options => options.UseSqlServer(connection));
+        services.AddScoped<IDashboardSession, DashboardSession>();
+        services.AddScoped<IServiceKeyStore, SqlServiceKeyStore>();
         services.AddScoped<ServiceKeys>();
         services.AddScoped<IServiceAccess>(sp => sp.GetRequiredService<ServiceKeys>());
         services.AddScoped<IServiceKeys>(sp => sp.GetRequiredService<ServiceKeys>());
@@ -25,7 +24,7 @@ public static class BuiltInAccess
         {
             options.Lockout.MaxFailedAccessAttempts = 5;
             options.Password.RequiredLength = 12;
-        }).AddRoles<IdentityRole>().AddEntityFrameworkStores<Database>();
+        }).AddRoles<IdentityRole>().AddEntityFrameworkStores<IdentityDb>();
 
         var keyPath = config["Access:DataProtectionPath"];
         if (!string.IsNullOrWhiteSpace(keyPath))
@@ -38,14 +37,15 @@ public static class BuiltInAccess
         services.AddAuthorizationBuilder()
             .AddPolicy(AccessPolicies.Dashboard, policy => policy
                 .AddAuthenticationSchemes(IdentityConstants.ApplicationScheme)
-                .RequireAuthenticatedUser().RequireRole(AccessPolicies.AdminRole))
+                .RequireAuthenticatedUser().RequireRole(AdminRole))
             .AddPolicy(AccessPolicies.AdminApi, policy => policy
                 .AddAuthenticationSchemes(IdentityConstants.BearerScheme)
-                .RequireAuthenticatedUser().RequireRole(AccessPolicies.AdminRole));
+                .RequireAuthenticatedUser().RequireRole(AdminRole));
     }
 
     public static void MapBuiltInAccess(this WebApplication app)
     {
+        app.MapServiceKeyApi();
         app.MapPost("/api/admin/login", async (LoginRequest request,
             SignInManager<IdentityUser> signIn) =>
         {
@@ -69,8 +69,8 @@ public static class BuiltInAccess
         await using var scope = app.Services.CreateAsyncScope();
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
-        if (!await roles.RoleExistsAsync(AccessPolicies.AdminRole))
-            EnsureSuccess(await roles.CreateAsync(new IdentityRole(AccessPolicies.AdminRole)));
+        if (!await roles.RoleExistsAsync(AdminRole))
+            EnsureSuccess(await roles.CreateAsync(new IdentityRole(AdminRole)));
 
         var user = await users.FindByNameAsync(username);
         if (user is null)
@@ -79,8 +79,8 @@ public static class BuiltInAccess
             EnsureSuccess(await users.CreateAsync(user, password));
         }
 
-        if (!await users.IsInRoleAsync(user, AccessPolicies.AdminRole))
-            EnsureSuccess(await users.AddToRoleAsync(user, AccessPolicies.AdminRole));
+        if (!await users.IsInRoleAsync(user, AdminRole))
+            EnsureSuccess(await users.AddToRoleAsync(user, AdminRole));
     }
 
     private static void EnsureSuccess(IdentityResult result)

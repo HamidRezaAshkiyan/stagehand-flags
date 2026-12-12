@@ -1,9 +1,13 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Client/Client.csproj" />
-    <Project Path="src/Core/Core.csproj" />
-    <Project Path="src/Sql/Sql.csproj" />
+    <Project Path="src/Contracts/Contracts.csproj" />
     <Project Path="src/Web/Web.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/">
+    <Project Path="src/Modules/Dashboard/Dashboard.csproj" />
+    <Project Path="src/Modules/FeatureFlags/FeatureFlags.csproj" />
+    <Project Path="src/Modules/Identity/Identity.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/FlagSwitch.Tests/FlagSwitch.Tests.csproj" />

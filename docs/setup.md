@@ -13,7 +13,7 @@ Set `ConnectionStrings__SqlServer`, `Access__BootstrapUsername`, and `Access__Bo
 Build the container with `docker build -t flag-switch .`. For local development with the .NET 10 SDK, run `dotnet build FlagSwitch.slnx` followed by `dotnet run --project src/Web` with the environment variables above. To generate an idempotent SQL migration script, install the `dotnet-ef` tool at the EF Core package version and run:
 
 ```sh
-dotnet ef migrations script --idempotent --project src/Sql --startup-project src/Web -o flags.sql
+dotnet ef migrations script --idempotent --project src/Web --startup-project src/Web --context Database -o flags.sql
 ```
 
 ## HTTP API
@@ -64,3 +64,16 @@ The extension registers Microsoft Feature Management and replaces its default de
 ```
 
 Supply the secret as `FlagSwitch__ServiceKey`, or supply a bearer credential accepted by your custom Access provider. The client starts a background refresh at service startup. Each service process keeps its last successful snapshot in memory. A restart during an outage falls back to local configuration until a refresh succeeds.
+
+## Enable SSE
+
+Set `FlagSwitch:UseServerSentEvents` to `true` in the microservice configuration. Keep `RefreshInterval` configured for periodic recovery. If a reverse proxy sits in front of the API, disable response buffering for the event route and allow an idle timeout longer than the heartbeat interval.
+
+Other clients can connect using the same bearer credential as the snapshot:
+
+```sh
+curl -N -H "Authorization: Bearer $FLAG_SWITCH_SERVICE_KEY" \
+  http://localhost:8080/api/v1/environments/development/events
+```
+
+On `flags-changed`, fetch the environment snapshot. Also fetch a snapshot whenever you reconnect.
